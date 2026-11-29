@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Case Diary"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b2a8f"><meta name="robots" content="noindex,nofollow">
+<title>Case Diary</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--gold:#f5c542;--gold2:#ffe9a3;--mut:#b9c8f5;--bad:#ffb4a6;--ok:#9fe3b5;--ink:#fff;--navy:#14246b;--ease:cubic-bezier(.22,1,.36,1);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html{background:#0a2a9e;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.45 -apple-system,"SF Pro Text",system-ui,sans-serif;background:linear-gradient(175deg,#1238c4,#0a2a9e 60%,#071c6e) fixed;overflow-x:hidden;overscroll-behavior-y:none}
+.orbs{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;will-change:transform}
+.o1{width:70vmax;height:70vmax;left:-25vmax;top:-30vmax;background:radial-gradient(circle,#3d6bff,transparent 65%);animation:d1 26s ease-in-out infinite alternate}
+.o2{width:60vmax;height:60vmax;right:-30vmax;bottom:-25vmax;background:radial-gradient(circle,rgba(245,197,66,.45),transparent 65%);animation:d2 32s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate3d(18vmax,14vmax,0) scale(1.15)}}@keyframes d2{to{transform:translate3d(-16vmax,-12vmax,0) scale(1.1)}}
+#app{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(100px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-weight:700;margin:0;letter-spacing:-.01em}h1{font-size:28px}h2{font-size:21px}h3{font-size:18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
+.top .sub{color:var(--mut);font-size:13px;margin-top:2px}
+.card,.sh,nav,.vwbar{background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 22px rgba(3,12,80,.32)}
+nav,.sh,.vwbar{-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
+.card{border-radius:22px;padding:16px;margin:0 0 12px;position:relative;overflow:hidden}
+.card.glow{border-color:rgba(245,197,66,.7);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 26px rgba(245,197,66,.45)}}
+.card.warn{border-color:rgba(255,180,166,.7)}
+.mut{color:var(--mut);font-size:14px}.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok)}
+.r{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+button{position:relative;overflow:hidden;font:inherit;font-weight:700;color:var(--navy);border:0;border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer;touch-action:manipulation;background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#d9a21c);box-shadow:inset 0 1px 2px rgba(255,255,255,.8),0 5px 12px rgba(0,10,80,.4);transition:transform .18s var(--ease),filter .2s}
+button::after{content:"";position:absolute;left:12%;right:12%;top:3px;height:38%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+button:active{transform:scale(.96)}
+button.g{color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}button.g::after{opacity:.3}
+button.d{color:#fff;background:linear-gradient(180deg,#ff9d8e,#e5483a)}button.sm{min-height:36px;padding:6px 14px;font-size:14px}
+button[disabled]{opacity:.5}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}@keyframes rip{to{transform:scale(4);opacity:0}}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,textarea,select{width:100%;font:inherit;padding:11px 14px;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:14px;background:rgba(5,20,100,.35);transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,197,66,.25)}
+::placeholder{color:#9fb1ea}option{color:#000}label{display:block;margin:10px 0 4px;font-size:13px;color:var(--mut)}
+a{color:var(--gold)}
+/* big date */
+.nx{display:flex;gap:16px;align-items:center}.ring{position:relative;width:112px;height:112px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:8;stroke-linecap:round}
+.ring .bg{stroke:rgba(255,255,255,.16)}.ring .fg{stroke:var(--gold);stroke-dasharray:289;stroke-dashoffset:289;transition:stroke-dashoffset 1.3s var(--ease) .15s;filter:drop-shadow(0 0 6px rgba(245,197,66,.6))}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 34px ui-rounded,system-ui,sans-serif;color:var(--gold)}
+.nx .t{min-width:0}.nx .dt{font:600 19px ui-rounded,system-ui,sans-serif}
+/* lists */
+.it{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.15);content-visibility:auto;contain-intrinsic-size:auto 90px;cursor:pointer;transition:background .2s}
+.it:last-child{border:0}.it:active{background:rgba(255,255,255,.06)}.it>div{flex:1;min-width:0}.it b{display:block;font-weight:600}
+.it .mut{white-space:pre-wrap;overflow-wrap:anywhere;display:block}.it .went{font-style:italic;color:var(--mut);font-size:14px;margin-top:4px;display:block}
+.dt2{font:600 13px ui-monospace,Menlo,monospace;color:var(--gold)}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;color:var(--mut);border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);margin-left:6px;vertical-align:1px}
+.chip.p{color:var(--gold);border-color:rgba(245,197,66,.5)}.chip.a{color:#a9c4ff;border-color:rgba(169,196,255,.5)}.chip.k{color:var(--ok);border-color:rgba(159,227,181,.5)}.chip.x{color:var(--mut)}
+.pdf{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);margin:7px 0 0}
+.seg{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;min-height:36px;padding:6px 14px;font-size:14px;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}.seg button::after{display:none}
+.seg button.on{color:var(--navy);background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#d9a21c);border-color:rgba(245,197,66,.8)}
+.tl{border-left:2px solid rgba(245,197,66,.5);margin:6px 0 4px 6px;padding-left:16px}.tl>div{margin:0 0 12px;position:relative;font-size:14.5px}
+.tl>div::before{content:"";position:absolute;left:-23px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px rgba(245,197,66,.7)}
+mark{background:var(--gold);color:var(--navy);border-radius:3px;padding:0 2px}
+.empty{padding:26px 14px;text-align:center;color:var(--mut)}
+.chk{width:26px;height:26px;margin-top:1px;accent-color:var(--gold);flex:none}.done b{text-decoration:line-through;color:var(--mut)}
+/* nav */
+nav{position:fixed;z-index:5;left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;padding:4px;border-radius:999px;max-width:596px;margin:0 auto}
+nav i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/5);border-radius:999px;background:rgba(245,197,66,.18);box-shadow:inset 0 0 0 1px rgba(245,197,66,.6),0 0 16px rgba(245,197,66,.3);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s var(--ease)}
+nav button{flex:1;position:relative;padding:10px 2px;font-size:13px;background:none;box-shadow:none;color:var(--mut);transition:color .3s}nav button::after{display:none}nav button.on{color:var(--gold)}
+/* view transitions */
+.vin{animation:vin .45s var(--ease) both}@keyframes vin{from{opacity:0;transform:translateY(14px)}}
+.st>*{animation:vin .5s var(--ease) both;animation-delay:calc(var(--n,0)*45ms)}
+/* sheet + viewer */
+#m{position:fixed;inset:0;z-index:20;overflow:auto;background:rgba(0,8,50,.62);opacity:0;pointer-events:none;transition:opacity .25s;-webkit-overflow-scrolling:touch}#m.on{opacity:1;pointer-events:auto}
+.sh{background:linear-gradient(160deg,rgba(40,80,220,.97),rgba(10,35,140,.98));margin:calc(env(safe-area-inset-top) + 28px) auto 28px;max-width:580px;width:calc(100% - 24px);border-radius:26px;padding:18px;transform:translateY(40px) scale(.97);opacity:0;transition:transform .5s var(--ease),opacity .3s}#m.on .sh{transform:none;opacity:1}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;max-height:55vh;overflow:auto;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px;margin-top:10px;background:rgba(5,20,100,.3)}
+#vw{position:fixed;inset:0;z-index:30;background:#05124f;display:none;flex-direction:column}#vw.on{display:flex;animation:vin .35s var(--ease)}
+.vwbar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-radius:0;border-width:0 0 1px}
+.vwbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:15px}
+#vwc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 0 calc(24px + env(safe-area-inset-bottom));text-align:center}
+#vwc canvas{display:block;margin:0 auto 10px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.45);max-width:100%}
+.pgw{margin:0 auto 10px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.45)}#vwc img{max-width:100%;transition:max-width .3s var(--ease)}#vwc img.z{max-width:260%}
+/* toast */
+#t{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:10px 16px;border-radius:999px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--navy);font-weight:700;font-size:14px;transition:.35s var(--ease);max-width:90vw;text-align:center}#t.on{transform:translate(-50%,0);opacity:1}
+/* lock */
+#lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:linear-gradient(175deg,#1238c4,#0a2a9e 60%,#071c6e);transition:opacity .4s,transform .5s var(--ease)}
+#lock.out{opacity:0;transform:scale(1.06);pointer-events:none}
+.seal{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--gold);color:var(--gold);font:700 30px Georgia,serif;margin-bottom:14px;box-shadow:0 0 30px rgba(245,197,66,.45);animation:pulse 3s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 44px rgba(245,197,66,.75);transform:scale(1.04)}}
+.dots{display:flex;gap:14px;margin:18px 0 6px;height:18px}.dots span{width:15px;height:15px;border-radius:50%;border:2px solid var(--gold);transition:transform .25s var(--ease),background .2s}.dots span.f{background:var(--gold);transform:scale(1.25);box-shadow:0 0 10px var(--gold)}
+.dots.shake{animation:shake .45s}@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.dots.busy span{animation:blink 1s infinite}@keyframes blink{50%{opacity:.3}}
+.keys{display:grid;grid-template-columns:repeat(3,76px);gap:12px;margin-top:20px}.keys button{width:76px;height:76px;min-height:0;padding:0;font-size:28px;font-weight:500;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}.keys button::after{display:none}.keys button.ph{visibility:hidden}.keys button.sx{font-size:15px;background:none;border-color:transparent;box-shadow:none}
+.lmsg{min-height:22px;font-size:14px;margin-top:6px;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style></head>
+<body>
+<div class="orbs" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div></div>
+<div id="app" hidden></div>
+<div id="m"></div><div id="vw"></div><div id="t" role="status"></div><div id="lock"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),enc=new TextEncoder(),dec=new TextDecoder();
+const b64=b=>{let s='',u=new Uint8Array(b);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayIso=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const fd=d=>{if(!d)return'';const x=new Date(d+'T00:00');return isNaN(x)?d:x.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})};
+const rid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+let toastT;const toast=m=>{const t=$('#t');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)};
+/* ---------- storage ---------- */
+const idb=new Promise((r,j)=>{const q=indexedDB.open('casediary',1);q.onupgradeneeded=()=>{q.result.createObjectStore('k');q.result.createObjectStore('f')};q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+const tx=async(st,m,f)=>{const d=await idb;return new Promise((res,rej)=>{const t=d.transaction(st,m),r=f(t.objectStore(st));t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error)})};
+const get=k=>tx('k','readonly',s=>s.get(k)),set=(k,v)=>tx('k','readwrite',s=>s.put(v,k)),del=k=>tx('k','readwrite',s=>s.delete(k));
+const fget=k=>tx('f','readonly',s=>s.get(k)),fset=(k,v)=>tx('f','readwrite',s=>s.put(v,k));
+/* ---------- crypto: random data key (DEK) wrapped by the PIN ---------- */
+let DEK=null,D=null,tab='home',view=null,hid=0,L={};
+const kek=async(pin,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const aes=async(key,buf)=>{const iv=crypto.getRandomValues(new Uint8Array(12));return{iv:b64(iv),ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf)}};
+const unaes=(key,iv,ct)=>crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(iv)},key,ct);
+const dekFrom=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',true,['encrypt','decrypt']);
+let sealP=Promise.resolve();
+const seal=()=>sealP=sealP.then(async()=>{if(!DEK||!D)return;const e=await aes(DEK,enc.encode(JSON.stringify(D)));await set('vault',{iv:e.iv,ct:b64(e.ct)})}).catch(()=>toast('Could not save. Free some storage and retry.'));
+const emptyData=()=>({next:'',purpose:'',exam1:'',exam2:'',lastBackup:null,diary:[],ecourts:[],filings:[],timeline:[],checks:[],notes:[],ias:[],contacts:[],status:[],details:[],detailsFile:''});
+/* ---------- lock screen ---------- */
+const PINLEN=4;
+async function boot(){const w=await get('wrap');L={mode:w?'enter':'new1',buf:'',first:''};lockUI()}
+function lockUI(msg,bad){
+ const m=L.mode,face=m==='enter'&&L.face;
+ const head={enter:['Case Diary','Enter your PIN'],new1:['Set up Case Diary','Choose a 4-digit PIN'],new2:['Set up Case Diary','Repeat the PIN'],import:['Load your case','']}[m];
+ if(m==='import'){$('#lock').innerHTML=`<div class="seal">76</div><h1>${head[0]}</h1><p class="mut" style="max-width:300px;text-align:center">Choose the <b>case-data-import.json</b> file I sent you (from Files). It is encrypted on this phone as it loads. You can skip this and load it later from More.</p><div class="r" style="justify-content:center"><button data-a="importPick">Choose file</button><button class="g" data-a="skipImport">Skip</button></div><div class="lmsg" id="lm"></div>`;return}
+ if(!msg&&L.until>Date.now()){msg='Too many tries. Wait '+Math.ceil((L.until-Date.now())/1000)+' s.';bad=1}
+ $('#lock').innerHTML=`<div class="seal">76</div><h1>${head[0]}</h1><div class="mut" style="margin-top:4px">${head[1]}</div>
+ <div class="dots" id="dots">${'<span></span>'.repeat(PINLEN)}</div><div class="lmsg ${bad?'bad':'mut'}" id="lm">${esc(msg||'')}</div>
+ <div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}" aria-label="${n}">${n}</button>`).join('')}${face?'<button class="sx" data-a="face">Face ID</button>':'<button class="ph" tabindex="-1" aria-hidden="true"></button>'}<button data-k="0" aria-label="0">0</button><button class="sx" data-k="x" aria-label="Delete">⌫</button></div>
+ ${m==='enter'?'<div class="r" style="margin-top:18px"><button class="g sm" data-a="restorePick">Restore from backup</button></div>':''}`;
+ paintDots()}
+function paintDots(){document.querySelectorAll('#dots span').forEach((s,i)=>s.classList.toggle('f',i<L.buf.length))}
+async function key(k){if(L.busy||L.until>Date.now())return;
+ if(k==='x')L.buf=L.buf.slice(0,-1);else if(L.buf.length<PINLEN)L.buf+=k;paintDots();if(L.buf.length<PINLEN)return;
+ const pin=L.buf;L.buf='';
+ if(L.mode==='new1'){L.first=pin;L.mode='new2';setTimeout(()=>lockUI(),180);return}
+ if(L.mode==='new2'){if(pin!==L.first){L.mode='new1';L.first='';lockUI('PINs did not match. Start again.',1);shake();return}await createVault(pin);return}
+ await unlock(pin)}
+function shake(){const d=$('#dots');if(!d)return;d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}
+function busy(on){L.busy=on;const d=$('#dots');d&&d.classList.toggle('busy',on)}
+async function createVault(pin){busy(true);try{const salt=crypto.getRandomValues(new Uint8Array(16)),K=await kek(pin,salt);DEK=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+ const raw=await crypto.subtle.exportKey('raw',DEK),w=await aes(K,raw);await set('wrap',{salt:b64(salt),iv:w.iv,ct:b64(w.ct)});D=emptyData();await seal();busy(false);L.mode='import';lockUI()}catch(e){busy(false);DEK=D=null;L.mode='new1';lockUI('Could not set up: '+e.message,1)}}
+const wait=n=>[0,0,0,0,0,30,60,300,900,3600][Math.min(n,9)]*1000;
+async function unlock(pin){busy(true);const f=await get('fail')||{n:0,until:0};
+ if(f.until>Date.now()){busy(false);return lockUI('Too many tries. Wait '+Math.ceil((f.until-Date.now())/1000)+' s.',1)}
+ try{const w=await get('wrap'),K=await kek(pin,ub64(w.salt));DEK=await dekFrom(await unaes(K,w.iv,ub64(w.ct)));await openVault();await del('fail');busy(false);enter()}
+ catch(e){busy(false);DEK=D=null;const n=f.n+1,u=Date.now()+wait(n);await set('fail',{n,until:wait(n)?u:0});L.until=wait(n)?u:0;lockUI(wait(n)?'Too many tries. Wait '+Math.ceil(wait(n)/1000)+' s.':'Wrong PIN ('+(5-n>0?5-n+' left before a delay':'')+')',1);shake()}}
+async function openVault(){const v=await get('vault');D=JSON.parse(dec.decode(await unaes(DEK,v.iv,ub64(v.ct))));for(const k of Object.keys(emptyData()))if(D[k]===undefined)D[k]=emptyData()[k]}
+async function face(){try{const c=await get('cred'),fk=await get('fk');if(!c||!fk)return;
+ await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub64(c)}],userVerification:'required',timeout:60000}});
+ DEK=await dekFrom(ub64(fk));await openVault();enter()}catch(e){DEK=D=null;const m=$('#lm');m&&(m.textContent='Face ID did not work. Use your PIN.')}}
+async function enableFace(){try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Case Diary'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'owner',displayName:'Owner'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
+ await set('cred',b64(c.rawId));await set('fk',b64(await crypto.subtle.exportKey('raw',DEK)));toast('Face ID is on');go()}catch(e){toast('Face ID not turned on')}}
+async function disableFace(){await del('cred');await del('fk');toast('Face ID is off');go()}
+function enter(){L={};$('#lock').classList.add('out');$('#app').hidden=false;go();setTimeout(()=>{$('#lock').innerHTML='';$('#lock').hidden=true},500)}
+async function lockNow(){DEK=D=null;closeM();closeV();$('#app').hidden=true;$('#app').innerHTML='';const w=await get('wrap');L={mode:'enter',buf:'',first:'',face:!!(await get('cred'))&&!!(await get('fk'))};const f=await get('fail');if(f&&f.until>Date.now())L.until=f.until;$('#lock').hidden=false;$('#lock').classList.remove('out');lockUI();if(L.face)setTimeout(face,350)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(D&&Date.now()-hid>60000)lockNow()});
+/* ---------- helpers: files, share ---------- */
+async function shareFile(name,type,data){const f=new File([data],name,{type});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return true}catch(e){if(e.name==='AbortError')return false}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true}
+async function putFile(id,buf,mime){const e=await aes(DEK,buf);await fset(id,{iv:e.iv,ct:e.ct,mime})}
+async function getFile(id){const r=await fget(id);if(!r)return null;return{buf:await unaes(DEK,r.iv,r.ct),mime:r.mime}}
+const hasFile=async id=>!!id&&!!(await fget(id));
+/* ---------- schema ---------- */
+const ST=['Pending','Decision awaited','Allowed','Dismissed','Disposed'];
+const WENT=["I went with my Bava.","I went by auto.","I went alone.","I went alone, in Chintu's car.","I went in Pedda Mama's car."];
+const SC={
+diary:{t:'Case diary',f:[['date','Date','date'],['matter','Matter','text'],['note','What happened','area'],['went','How I went','went'],['next','Next date','date?'],['todo','To do before then','text']]},
+filings:{t:'Paper',f:[['date','Date of the paper','date'],['by','Filed by','by'],['desc','Title','text'],['part','Part','part'],['pg','PDF page in case file (optional)','text'],['_file','File (PDF or photo, optional)','file']]},
+ias:{t:'I.A.',f:[['no','I.A. number','text'],['what','About','text'],['by','Filed by','text'],['st','Status','sel'],['note','Notes','area']]},
+checks:{t:'Point to check',f:[['txt','Point','area']]},
+notes:{t:'Reminder',f:[['txt','Reminder','area']]},
+contacts:{t:'Contact',f:[['name','Name','text'],['role','Role','text'],['ph','Phone','tel']]}};
+const PARTS={filings:'Suit filings',history:'History',police:'Police'};
+/* ---------- shell ---------- */
+const TABS=[['home','Home'],['diary','Diary'],['filings','Filings'],['ias','I.A.s'],['more','More']];
+function go(t,opt){if(t)tab=t;view=null;draw(opt)}
+function draw(opt){const main=['home','diary','filings','ias','more'].includes(tab)?tab:'more';
+ const V={home,diary:()=>list('diary'),filings,ias:()=>list('ias'),more,ecourts,checks:()=>list('checks'),notes:()=>list('notes'),contacts:()=>list('contacts'),summary,search};
+ const idx=TABS.findIndex(x=>x[0]===main);let nav=$('#app nav');
+ const body=`<div id="v" class="vin">${V[tab]()}</div>`;
+ if(!nav){$('#app').innerHTML=body+`<nav aria-label="Main"><i></i>${TABS.map(([k,l])=>`<button data-tab="${k}">${l}</button>`).join('')}</nav>`;nav=$('#app nav')}
+ else{const v=$('#v');v.outerHTML=body}
+ nav.style.setProperty('--i',idx);nav.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===idx));
+ document.querySelectorAll('.st>*').forEach((e,i)=>e.style.setProperty('--n',Math.min(i,9)));
+ if(!opt||!opt.keep)window.scrollTo(0,0);after()}
+function after(){const c=$('#cnt');if(c){const to=+c.dataset.n;let t0=null;const step=t=>{t0=t0||t;const p=Math.min(1,(t-t0)/900),e=1-Math.pow(1-p,3);c.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+ const r=$('.ring .fg');if(r)requestAnimationFrame(()=>requestAnimationFrame(()=>r.style.strokeDashoffset=r.dataset.o))}
+const hdr=(t,sub,btn)=>`<div class="top"><div><h1>${t}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><button class="g sm" data-a="search" aria-label="Search">Search</button></div>${btn?`<div class="r" style="margin:-2px 0 12px">${btn}</div>`:''}`;
+const back=`<button class="g sm" data-tab="more">‹ More</button>`;
+/* ---------- views ---------- */
+function home(){
+ const n=D.next?Math.round((new Date(D.next+'T00:00')-new Date().setHours(0,0,0,0))/864e5):null;
+ const clash=D.exam1&&D.exam2&&D.next>=D.exam1&&D.next<=D.exam2;
+ const bd=D.lastBackup?Math.floor((Date.now()-D.lastBackup)/864e5):null,stale=bd===null||bd>=7;
+ const open=D.ias.filter(i=>/Pending|awaited/.test(i.st)).length,todo=D.checks.filter(c=>!c.done).length;
+ const past=[...D.diary.map(x=>x.date),...D.ecourts.map(x=>x.date)].filter(d=>d&&d<=todayIso()).sort().pop();
+ let frac=0;if(n!==null&&past){const a=new Date(past+'T00:00'),b=new Date(D.next+'T00:00'),c=new Date().setHours(0,0,0,0);frac=Math.max(0,Math.min(1,(c-a)/Math.max(1,b-a)))}
+ const nextCard=D.next?`<div class="card ${n!==null&&n>=0&&n<=7?'glow':''} ${clash?'warn':''}"><div class="mut">Next date · ${esc(D.purpose)}</div>
+  <div class="nx" style="margin-top:8px"><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46" data-o="${289*(1-frac)}"/></svg><b>${n>0?`<span id="cnt" data-n="${n}">0</span>`:n===0?'Today':'—'}</b></div>
+  <div class="t"><div class="dt">${n>0?(n===1?'day to go':'days to go'):n===0?'Hearing today':'Date passed'}</div><div class="mut">${fd(D.next)}</div></div></div>
+  ${clash?'<p class="bad">This date falls inside your exam dates.</p>':''}
+  <div class="r"><button data-a="editNext">Change date</button><button class="g" data-a="addCal">Add to Calendar</button></div></div>`
+  :`<div class="card"><div class="mut">Next date</div><p>No date set yet.</p><div class="r"><button data-a="editNext">Set next date</button></div></div>`;
+ return hdr('Case Diary','O.S. 76/2025 · Narsapur')+`<div class="st">${nextCard}
+ <div class="card ${stale?'warn':''}"><b>Backup</b><div class="${stale?'bad':'mut'}">${bd===null?'Never backed up.':'Last backup '+(bd===0?'today':bd+' day(s) ago')+'.'}</div><div class="r"><button data-a="backup">Back up to iCloud Drive</button></div></div>
+ <div class="card"><b>Open items</b><div class="mut">${open} I.A.(s) pending · ${todo} point(s) to check</div><div class="r"><button class="g" data-a="edit|diary">Add hearing note</button><button class="g" data-a="edit|filings">Add filing</button></div></div>
+ ${D.notes.length?`<div class="card"><b>Remember before the next hearing</b>${D.notes.slice(0,4).map(x=>`<p class="mut" style="margin:8px 0 0">• ${esc(x.txt)}</p>`).join('')}<div class="r"><button class="g sm" data-tab="notes">All ${D.notes.length}</button></div></div>`:''}
+ ${D.status.length?`<div class="card"><b>Where things stand</b>${D.status.map(x=>`<p style="margin:8px 0 0"><b>${esc(x[0])}:</b> <span class="mut">${esc(x[1])}</span></p>`).join('')}</div>`:''}</div>`}
+const q=s=>s;function hl(t,Q){t=esc(t);if(!Q)return t;try{return t.replace(new RegExp('('+esc(Q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')}catch(e){return t}}
+function diaryItem(e,Q){return `<div class="it" data-a="edit|diary|${e.id}"><div><span class="dt2">${fd(e.date)}</span><span class="chip ${e.kind==='complaint'?'p':''}">${hl(e.matter,Q)}</span><span class="mut" style="color:#fff;font-size:15px;margin-top:4px">${hl(e.note,Q)}</span>${e.next?`<span class="mut">Next date: ${fd(e.next)}</span>`:''}${e.todo?`<span class="mut">To do: ${esc(e.todo)}</span>`:''}${e.went?`<span class="went">${hl(e.went,Q)}</span>`:''}</div></div>`}
+function list(k){const s=SC[k],titles={diary:'Hearing diary',ias:'I.A.s',checks:'Points to check',notes:'Remember',contacts:'Contacts'};
+ let a=[...D[k]];if(k==='diary')a.sort((x,y)=>(L.asc?1:-1)*(x.date||'').localeCompare(y.date||''));
+ const row=e=>k==='diary'?diaryItem(e):k==='ias'?`<div class="it" data-a="edit|ias|${e.id}"><div><b>I.A. ${esc(e.no)} <span class="chip ${/Pending/.test(e.st)?'p':/awaited/.test(e.st)?'a':/Allowed/.test(e.st)?'k':'x'}">${esc(e.st)}</span></b><span class="mut">${esc([e.what,e.by&&'Filed by '+e.by,e.note].filter(Boolean).join('\n'))}</span></div></div>`
+ :k==='checks'?`<div class="it ${e.done?'done':''}"><input class="chk" type="checkbox" ${e.done?'checked':''} data-a="tick|${e.id}" aria-label="Done"><div data-a="edit|checks|${e.id}"><b>${esc(e.txt)}</b></div></div>`
+ :k==='contacts'?`<div class="it" data-a="edit|contacts|${e.id}"><div><b>${esc(e.name)}</b><span class="mut">${esc([e.role,e.ph].filter(Boolean).join(' · '))}</span></div>${e.ph?`<a href="tel:${esc(e.ph)}" data-stop="1">Call</a>`:''}</div>`
+ :`<div class="it" data-a="edit|${k}|${e.id}"><div><b>${esc(e.txt)}</b></div></div>`;
+ const extra=k==='diary'?`<button class="g sm" data-a="sort">${L.asc?'Oldest first':'Newest first'}</button>`:'';
+ return hdr(titles[k],k==='checks'||k==='notes'||k==='contacts'?back:'',extra+`<button class="sm" data-a="edit|${k}">Add</button>`)+`<div class="card st" style="padding:6px 16px">${a.length?a.map(row).join(''):'<div class="empty">Nothing here yet. Tap Add to create the first entry.</div>'}</div>`}
+function filings(){const p=L.part||'all',Q='';
+ let a=D.filings.filter(d=>p==='all'||d.part===p).sort((x,y)=>(y.date||'0000').localeCompare(x.date||'0000')||(y.seq||0)-(x.seq||0));
+ const tl=D.timeline.filter(t=>t.part===p).sort((x,y)=>x.id<y.id?-1:1);
+ const row=d=>`<div class="it" data-a="paper|${d.id}"><div><b>${esc(d.desc)}</b><span class="mut">${esc([fd(d.date)||'Undated',d.by,d.pg&&'PDF p.'+d.pg].filter(Boolean).join(' · '))}</span></div>${d.file?'<i class="pdf" title="File stored"></i>':''}</div>`;
+ return hdr('Filings','')+`<div class="seg">${[['all','All'],['filings','Suit filings'],['history','History'],['police','Police']].map(([k,l])=>`<button class="${p===k?'on':''}" data-a="part|${k}">${l}</button>`).join('')}</div>
+ ${tl.length?`<div class="card"><b>${p==='history'?'Timeline before the case began':'Police and complaint events'}</b><div class="tl" style="margin-top:10px">${tl.map(t=>`<div><span class="dt2">${esc(t.date)}</span><br>${esc(t.text)}</div>`).join('')}</div></div>`:''}
+ <div class="card st" style="padding:6px 16px">${a.length?a.map(row).join(''):'<div class="empty">No papers here yet.</div>'}</div>
+ <div class="r" style="justify-content:flex-end"><button data-a="edit|filings">Add filing</button></div>`}
+function ecourts(){const a=[...D.ecourts].sort((x,y)=>y.date.localeCompare(x.date));
+ return hdr('eCourts status',`Daily status of the suit`,back)+`<div class="card st" style="padding:6px 16px">${a.length?a.map(e=>`<div class="it" data-a="shot|${e.id}"><div><span class="dt2">${fd(e.date)}</span><span class="chip">${esc(e.purpose)}</span><span class="mut" style="color:#fff;font-size:15px;margin-top:4px">${esc(e.business)}</span>${e.next?`<span class="mut">Next date: ${fd(e.next)}</span>`:''}</div>${e.file?'<i class="pdf"></i>':''}</div>`).join(''):'<div class="empty">No eCourts entries. Load your case data from More.</div>'}</div>`}
+function summary(){return hdr('Case summary','',back)+`<div class="card st">${D.details.map(x=>`<p style="margin:0 0 8px"><b>${esc(x[0])}</b><br><span class="mut">${esc(x[1])}</span></p>`).join('')||'<span class="mut">No details loaded.</span>'}${D.detailsFile?`<div class="r"><button class="g" data-a="img|${D.detailsFile}|eCourts case details">eCourts case details screenshot</button></div>`:''}</div>`}
+function more(){const f=!!window.PublicKeyCredential;
+ return hdr('More','')+`<div class="st">
+ <div class="card"><div class="r" style="margin:0"><button class="g" data-tab="ecourts">eCourts status</button><button class="g" data-tab="summary">Case summary</button><button class="g" data-tab="checks">Points to check (${D.checks.filter(c=>!c.done).length})</button><button class="g" data-tab="notes">Remember</button><button class="g" data-tab="contacts">Contacts</button></div></div>
+ <div class="card"><b>Case data</b><p class="mut">Load or refresh the papers, hearings and eCourts record from your import file. Your own edits are kept.</p><div class="r"><button data-a="importPick2">Load case data</button></div></div>
+ <div class="card"><b>Backup and restore</b><p class="mut">The backup is an encrypted file of your diary and notes. Choose Save to Files, then iCloud Drive. It opens only with your PIN. Papers (PDFs) come back from the import file.</p><div class="r"><button data-a="backup">Back up now</button><button class="g" data-a="restorePick">Restore</button></div></div>
+ <div class="card"><b>Security</b><p class="mut">Everything is encrypted on this phone with your PIN. The app locks after one minute away. Five wrong PINs add a waiting time.</p><div class="r">${f?`<button class="g" data-a="enableFace">Turn on Face ID</button><button class="g" data-a="disableFace">Turn off Face ID</button>`:''}<button class="g" data-a="changePin">Change PIN</button><button data-a="lockNow">Lock now</button></div></div></div>`}
+function search(){const Q=(L.q||'').trim(),ql=Q.toLowerCase();let h=`<div class="top"><h1>Search</h1><button class="g sm" data-a="closeSearch">Close</button></div><input id="sq" type="search" placeholder="Search hearings, papers, dates, words" value="${esc(Q)}" autocomplete="off" style="margin-bottom:12px">`;
+ if(!ql)return h+`<div id="sr" class="empty">Type a date such as 18-08-2026 or a word such as GPA.</div>`;
+ const has=o=>Object.keys(o).some(k=>typeof o[k]==='string'&&o[k].toLowerCase().includes(ql)),H=D.diary.filter(has),F=D.filings.filter(has),E=D.ecourts.filter(has),T=D.timeline.filter(has),I=D.ias.filter(has);
+ const sn=d=>{const i=(d.text||'').toLowerCase().indexOf(ql);if(i<0)return'';return`<span class="mut" style="font-size:13px">…${hl(d.text.slice(Math.max(0,i-80),i+160).replace(/\s+/g,' '),Q)}…</span>`};
+ h+='<div id="sr">';
+ if(H.length)h+=`<h3 style="margin:8px 0">Hearings</h3><div class="card" style="padding:6px 16px">${H.map(e=>diaryItem(e,Q)).join('')}</div>`;
+ if(F.length)h+=`<h3 style="margin:8px 0">Papers</h3><div class="card" style="padding:6px 16px">${F.slice(0,40).map(d=>`<div class="it" data-a="paper|${d.id}"><div><b>${hl(d.desc,Q)}</b><span class="mut">${esc([fd(d.date),d.by,d.pg&&'PDF p.'+d.pg].filter(Boolean).join(' · '))}</span>${sn(d)}</div></div>`).join('')}</div>`;
+ if(E.length)h+=`<h3 style="margin:8px 0">eCourts</h3><div class="card" style="padding:6px 16px">${E.map(e=>`<div class="it" data-a="shot|${e.id}"><div><span class="dt2">${fd(e.date)}</span><span class="mut" style="color:#fff">${hl(e.business,Q)}</span></div></div>`).join('')}</div>`;
+ if(I.length)h+=`<h3 style="margin:8px 0">I.A.s</h3><div class="card" style="padding:6px 16px">${I.map(e=>`<div class="it" data-a="edit|ias|${e.id}"><div><b>I.A. ${hl(e.no,Q)}</b><span class="mut">${hl(e.what+' · '+e.st,Q)}</span></div></div>`).join('')}</div>`;
+ if(T.length)h+=`<h3 style="margin:8px 0">History and police events</h3><div class="card"><div class="tl">${T.map(t=>`<div><span class="dt2">${esc(t.date)}</span><br>${hl(t.text,Q)}</div>`).join('')}</div></div>`;
+ if(!(H.length+F.length+E.length+I.length+T.length))h+=`<div class="empty">Nothing found.</div>`;return h+'</div>'}
+/* ---------- sheets ---------- */
+function modal(h){const m=$('#m');m.innerHTML=`<div class="sh">${h}</div>`;m.classList.add('on');m.scrollTop=0}
+function closeM(){const m=$('#m');m.classList.remove('on');setTimeout(()=>{if(!m.classList.contains('on'))m.innerHTML=''},300)}
+$('#m').addEventListener('click',e=>{if(e.target.id==='m')closeM()});
+function field(n,l,t,v){const id='f_'+n;let i;
+ if(t==='area')i=`<textarea id="${id}" rows="5">${esc(v)}</textarea>`;
+ else if(t==='sel')i=`<select id="${id}">${ST.map(o=>`<option ${v===o?'selected':''}>${o}</option>`).join('')}</select>`;
+ else if(t==='part')i=`<select id="${id}">${Object.entries(PARTS).map(([k,x])=>`<option value="${k}" ${v===k?'selected':''}>${x}</option>`).join('')}</select>`;
+ else if(t==='went')i=`<input id="${id}" list="wl" value="${esc(v)}"><datalist id="wl">${WENT.map(w=>`<option value="${esc(w)}">`).join('')}</datalist>`;
+ else if(t==='by')i=`<input id="${id}" list="bl" value="${esc(v)}"><datalist id="bl">${['Plaintiff','Deft No.1','Deft No.2','Defts 1 & 2','Court','Police','Me'].map(w=>`<option value="${w}">`).join('')}</datalist>`;
+ else if(t==='file')i=`<input id="${id}" type="file" accept="application/pdf,image/*">`;
+ else i=`<input id="${id}" type="${t==='date?'?'date':t}" value="${esc(v)}">`;
+ return `<label for="${id}">${l}</label>`+i}
+function edit(k,id){const s=SC[k],e=id?D[k].find(x=>x.id===id):{};if(id&&!e)return;
+ modal(`<h3 style="margin-bottom:6px">${id?'Edit':'Add'} · ${s.t}</h3>`+s.f.map(([n,l,t])=>field(n,l,t,e[n]??(t==='date'?todayIso():n==='part'?'filings':n==='st'?'Pending':''))).join('')+
+ `<div class="r"><button data-a="save|${k}|${id||''}">Save</button><button class="g" data-a="closeM">Cancel</button>${id?`<button class="d" data-a="rm|${k}|${id}">Delete</button>`:''}</div>`)}
+async function save(k,id){const v={};let file=null;
+ for(const[n,,t]of SC[k].f){const el=$('#f_'+n);if(!el)continue;if(n==='_file'){file=el.files[0];continue}v[n]=el.value.trim()}
+ if(k==='diary'&&!v.date)return toast('Add a date');
+ if(k==='diary'){v.matter=v.matter||'O.S. 76/2025'}
+ if(k==='filings'){if(!v.desc)return toast('Add a title');v.text=undefined}
+ let rec=id?D[k].find(x=>x.id===id):null;
+ if(!rec){rec={id:rid()};if(k==='checks')rec.done=false;if(k==='diary')rec.kind=/complaint|protest/i.test(v.matter)?'complaint':'suit';D[k].push(rec)}
+ Object.keys(v).forEach(n=>{if(v[n]!==undefined)rec[n]=v[n]});
+ if(file){try{await putFile(rec.id,await file.arrayBuffer(),file.type||'application/pdf');rec.file=rec.id}catch(e){toast('File could not be stored');return}}
+ if(k==='filings'&&!rec.seq)rec.seq=900+D.filings.length;
+ await seal();closeM();draw({keep:1});toast('Saved')}
+async function rm(k,id,btn){if(!btn.dataset.s){btn.dataset.s=1;btn.textContent='Tap again to delete';return}D[k]=D[k].filter(x=>x.id!==id);await seal();closeM();draw({keep:1});toast('Deleted')}
+function editNext(){modal(`<h3>Next court date</h3>${field('n1','Date','date',D.next||todayIso())}${field('n2','Purpose','text',D.purpose)}${field('n3','Exams start (optional)','date?',D.exam1)}${field('n4','Exams end (optional)','date?',D.exam2)}<div class="r"><button data-a="saveNext">Save</button><button class="g" data-a="closeM">Cancel</button></div>`)}
+async function saveNext(){D.next=$('#f_n1').value||D.next;D.purpose=$('#f_n2').value;D.exam1=$('#f_n3').value;D.exam2=$('#f_n4').value;await seal();closeM();draw({keep:1})}
+async function paper(id){const d=D.filings.find(x=>x.id===id);if(!d)return;
+ modal(`<h3>${esc(d.desc)}</h3><div class="mut" style="margin:6px 0">${esc([fd(d.date)||'Undated',d.by,PARTS[d.part],d.pg&&'PDF p.'+d.pg+' of the case file'].filter(Boolean).join(' · '))}</div>
+ <div class="r">${d.file?`<button data-a="pdf|${d.file}|${esc(d.desc.slice(0,40).replace(/\|/g,'/'))}">Open</button>`:''}${d.text?`<button class="g" data-a="rd">Read text</button>`:''}<button class="g" data-a="edit|filings|${d.id}">Edit</button><button class="g" data-a="closeM">Close</button></div>
+ ${d.text?`<div class="txt" id="rdt" hidden>${d.scan?'<i class="mut">Text read from a scan; it may contain errors. Telugu is not read.</i>\n':''}${esc(d.text)}</div>`:''}`)}
+async function shot(id){const e=D.ecourts.find(x=>x.id===id);if(e&&e.file)openImg(e.file,'eCourts · '+fd(e.date))}
+/* ---------- viewer (PDF.js, images) ---------- */
+let pdfDoc=null,pdfLib=null;
+function vshell(title,share){$('#vw').innerHTML=`<div class="vwbar"><button class="g sm" data-a="closeV">‹ Back</button><span>${esc(title)}</span>${share?`<button class="g sm" data-a="shareV">Share</button>`:''}</div><div id="vwc"><p class="mut">Opening…</p></div>`;$('#vw').classList.add('on')}
+function closeV(){$('#vw').classList.remove('on');$('#vw').innerHTML='';if(pdfDoc){pdfDoc.destroy();pdfDoc=null}L.cur=null}
+async function openImg(id,title){const f=await getFile(id);if(!f)return toast('File not on this phone. Load case data from More.');L.cur={f,title};vshell(title,1);
+ const u=URL.createObjectURL(new Blob([f.buf],{type:f.mime}));$('#vwc').innerHTML=`<img alt="${esc(title)}" src="${u}" data-a="zoom">`;$('#vwc img').onload=()=>setTimeout(()=>URL.revokeObjectURL(u),30000)}
+function loadPdfLib(){return pdfLib||(pdfLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';res(pdfjsLib)};s.onerror=()=>{pdfLib=null;rej(new Error('viewer'))};document.head.appendChild(s)}))}
+async function openPdf(id,title){const f=await getFile(id);if(!f)return toast('File not on this phone. Load case data from More.');L.cur={f,title};vshell(title,1);
+ try{const lib=await loadPdfLib();pdfDoc=await lib.getDocument({data:f.buf.slice(0)}).promise;const c=$('#vwc');c.innerHTML='';
+  const W=Math.min(c.clientWidth||360,900),dpr=Math.min(window.devicePixelRatio||1,2.5),p1=await pdfDoc.getPage(1),v1=p1.getViewport({scale:1}),ratio=v1.height/v1.width,hs=[];
+  const io=new IntersectionObserver(es=>es.forEach(async en=>{if(!en.isIntersecting)return;const w=en.target;io.unobserve(w);const n=+w.dataset.p,pg=await pdfDoc.getPage(n),vp0=pg.getViewport({scale:1}),sc=W/vp0.width,vp=pg.getViewport({scale:sc*dpr}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;cv.style.width=W+'px';cv.style.height=(vp.height/dpr)+'px';w.style.height='auto';w.appendChild(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}),{root:c,rootMargin:'900px 0px'});
+  for(let i=1;i<=pdfDoc.numPages;i++){const w=document.createElement('div');w.className='pgw';w.dataset.p=i;w.style.width=W+'px';w.style.height=(W*ratio)+'px';c.appendChild(w);io.observe(w)}
+ }catch(e){$('#vwc').innerHTML=`<p class="mut" style="padding:20px">Could not show this PDF here. Tap Share to open it in another app.</p>`}}
+async function shareV(){const c=L.cur;if(!c)return;const ext=/pdf/.test(c.f.mime)?'.pdf':'.jpg';await shareFile(c.title.replace(/[^\w .-]/g,'')+ext,c.f.mime,c.f.buf)}
+/* ---------- calendar, backup, import, PIN ---------- */
+async function addCal(){if(!D.next)return;const d=D.next.replace(/-/g,''),[y,m,dd]=D.next.split('-').map(Number),e=new Date(Date.UTC(y,m-1,dd+1)).toISOString().slice(0,10).replace(/-/g,'');
+ await shareFile('court-date.ics','text/calendar',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CaseDiary//EN','BEGIN:VEVENT','UID:cd-'+d+'@casediary','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+e,'SUMMARY:Court: '+D.purpose,'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Court date tomorrow','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'))}
+async function backup(){D.lastBackup=Date.now();await seal();const w=await get('wrap'),v=await get('vault');
+ if(await shareFile('case-diary-backup-'+todayIso()+'.json','application/json',JSON.stringify({app:'casediary',v:2,wrap:w,vault:v}))){draw({keep:1});toast('Backup ready')}}
+function pick(accept,cb){const i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=()=>i.files[0]&&cb(i.files[0]);i.click()}
+function restorePick(){pick('.json,application/json',async f=>{try{const j=JSON.parse(await f.text());if(j.app!=='casediary'||!j.wrap)throw 0;const p=prompt('Enter the PIN used when this backup was made');if(!p)return;
+ const K=await kek(p,ub64(j.wrap.salt)),dek=await dekFrom(await unaes(K,j.wrap.iv,ub64(j.wrap.ct)));await set('wrap',j.wrap);await set('vault',j.vault);await del('cred');await del('fk');await del('fail');DEK=dek;await openVault();alert('Backup restored.');enter()}catch(e){alert('Could not restore. Check that this is a Case Diary backup and the PIN is right.')}})}
+function importPick(){pick('.json,application/json',importFile)}
+function importPick2(){pick('.json,application/json',importFile)}
+async function importFile(f){
+ const lm=$('#lm');const say=t=>{if(lm)lm.textContent=t;toast(t)};
+ try{say('Reading file…');const j=JSON.parse(await f.text());if(j.app!=='casediary-data')throw new Error('This is not the case data file.');
+  const have=(a,id)=>a.find(x=>x.id===id);
+  for(const k of['diary','ecourts','filings','timeline','checks','notes','ias','contacts']){for(const it of j[k]||[]){const o=have(D[k],it.id);if(!o)D[k].push(it);else Object.keys(it).forEach(f2=>{if(o[f2]===undefined||o[f2]===''||o[f2]===null)o[f2]=it[f2]})}}
+  if(!D.next){D.next=j.next||'';D.purpose=j.purpose||''}if(!D.status.length)D.status=j.status||[];if(!D.details.length)D.details=j.details||[];if(!D.detailsFile)D.detailsFile=j.detailsFile||'';
+  const ids=Object.keys(j.files||{});let n=0;for(const id of ids){const x=j.files[id];await putFile(id,ub64(x.b64).buffer,x.mime);delete j.files[id];say('Securing files '+(++n)+' of '+ids.length)}
+  await seal();say('Case data loaded');if(L.mode==='import')enter();else draw({keep:1})}
+ catch(e){say('Could not load: '+(e.message||e));}}
+async function changePin(){const a=prompt('New 4-digit PIN');if(!/^\d{4}$/.test(a||''))return alert('PIN not changed. Use exactly 4 digits.');if(a!==prompt('Repeat the new PIN'))return alert('PINs did not match.');
+ const salt=crypto.getRandomValues(new Uint8Array(16)),K=await kek(a,salt),w=await aes(K,await crypto.subtle.exportKey('raw',DEK));await set('wrap',{salt:b64(salt),iv:w.iv,ct:b64(w.ct)});toast('PIN changed')}
+/* ---------- events ---------- */
+const A={edit,save,rm,editNext,saveNext,paper,shot,addCal,backup,restorePick,importPick,importPick2,changePin,lockNow,enableFace,disableFace,face,closeM,closeV,shareV,
+ tick:async id=>{const c=D.checks.find(x=>x.id===id);c.done=!c.done;await seal();draw({keep:1})},
+ sort:()=>{L.asc=!L.asc;draw({keep:1})},part:p=>{L.part=p;draw({keep:1})},rd:()=>{const t=$('#rdt');t.hidden=!t.hidden},
+ pdf:(id,t)=>{closeM();openPdf(id,t)},img:(id,t)=>{openImg(id,t)},zoom:()=>$('#vwc img').classList.toggle('z'),
+ search:()=>{L.back=tab;L.q='';tab='search';draw();const s=$('#sq');s&&s.focus()},closeSearch:()=>{tab=L.back||'home';draw()},skipImport:()=>enter()};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.closest('.keys')&&0)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)/6,x=document.createElement('span');x.className='rip';x.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(x);setTimeout(()=>x.remove(),600)},{passive:true});
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-stop]'))return;
+ const k=e.target.closest('[data-k]');if(k&&$('#lock')&&!$('#lock').hidden){key(k.dataset.k);return}
+ const t=e.target.closest('[data-tab]');if(t){if(t.dataset.tab===tab)return window.scrollTo({top:0,behavior:'smooth'});go(t.dataset.tab);return}
+ const a=e.target.closest('[data-a]');if(!a)return;const[n,...r]=a.dataset.a.split('|');if(A[n]){if(n==='rm')A.rm(r[0],r[1],a);else A[n](...r)}});
+document.addEventListener('keydown',e=>{if(!$('#lock').hidden&&$('#dots')){if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('x')}if(e.key==='Escape'){closeM();closeV()}});
+document.addEventListener('input',e=>{if(e.target.id==='sq'){clearTimeout(L.st);L.st=setTimeout(()=>{L.q=e.target.value;const pos=e.target.selectionStart;const v=$('#v');v.classList.remove('vin');v.innerHTML=search();const s=$('#sq');s.focus();s.setSelectionRange(pos,pos)},160)}});
+if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(window.__sw)toast('App updated');window.__sw=1})}
+navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
+boot().then(async()=>{if(L.mode==='enter'){L.face=!!(await get('cred'))&&!!(await get('fk'));const f=await get('fail');if(f&&f.until>Date.now())L.until=f.until;lockUI();if(L.face)setTimeout(face,400)}}).catch(e=>{$('#lock').innerHTML='<p style="padding:24px">This browser cannot store data privately here. Open the app in Safari or add it to the Home Screen.</p>'});
+</script></body></html>
